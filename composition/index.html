@@ -604,14 +604,22 @@
     </div>
   </div>
 
-  <!-- SLIDE 20: OUTRO -->
+  <!-- SLIDE 20: OUTRO (Không tiêu đề, chỉ ảnh Input & Kết quả) -->
   <div id="scene-outro" class="scene-frame theme-green" data-composition-id="outro" data-start="114" data-duration="6">
-    <div><span class="badge" data-anim>TỔNG KẾT · 20/20 VERIFY PASS</span></div>
-    <div class="statement-wrap" data-anim>
-      <div class="statement-text">Từ Pixel 2D đến Box 3D —<br/><span style="color:#fde047">Không còn điểm mù!</span></div>
-      <div class="statement-sub">4 câu hỏi thảo luận ở Presenter Notes (nhấn P để mở)</div>
+    <div class="visuals" style="margin: 0;">
+      <div class="fig-card" data-anim style="max-width: 760px;">
+        <div class="fig-box" style="height: 680px; padding: 18px;">
+          <img src="../assets/sim-g1.png" alt="Input: Cảnh robot Unitree G1 trong MuJoCo" style="width: 100%; height: 100%; object-fit: contain; border-radius: 12px;" />
+        </div>
+        <div class="caption">Input: Cảnh robot G1 (MuJoCo)</div>
+      </div>
+      <div class="fig-card" data-anim style="max-width: 960px;">
+        <div class="fig-box" style="height: 680px; padding: 18px;">
+          <img src="../assets/robot-depth.png" alt="Kết quả: Ảnh camera, depth thật, depth dự đoán và đám mây điểm 3D" style="width: 100%; height: 100%; object-fit: contain; border-radius: 12px;" />
+        </div>
+        <div class="caption">Kết quả: Depth &amp; Đám mây 3D (AbsRel 0.0397)</div>
+      </div>
     </div>
-    <div></div>
   </div>
 
   <!-- Root timeline -->

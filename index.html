@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Day 22 · 9 TODO Nhận thức 3D (HyperFrames Slideshow)</title>
+    <script src="vendor/hyperframes-player.global.js"></script>
+    <script src="vendor/hyperframes-slideshow.global.js"></script>
+    <style>
+      *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+      html, body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #111318;
+      }
+    </style>
+  </head>
+  <body>
+    <hyperframes-slideshow
+      tabindex="0"
+      notes-storage-key="day22-robot-9todos-v1"
+      style="display: block; position: relative; width: 100vw; height: 100vh"
+    >
+      <hyperframes-player
+        interactive
+        style="position: absolute; inset: 0"
+        src="composition/index.html"
+      ></hyperframes-player>
+
+      <script type="application/hyperframes-slideshow+json">
+        {
+          "slides": [
+            {
+              "sceneId": "hook",
+              "notes": "Tưởng robot có camera HD là an toàn. Nhưng thực tế, robot thấy ảnh rõ nét... rồi vẫn đâm sầm vào tường! Vì sao? Vì ảnh 2D thiếu hẳn một chiều: mét 3D. Hôm nay ta đi qua 9 TODO biến pixel thành box 3D."
+            },
+            {
+              "sceneId": "todo1-prob",
+              "notes": "[TODO 1 - Vấn đề] Có depth z rồi tưởng là đủ? Chưa đâu! Biết vật cách 4m, nhưng trên ảnh 2D ta vẫn mù tịt nó rộng 0.2m hay 2m, cao bao nhiêu để robot né."
+            },
+            {
+              "sceneId": "todo1-sol",
+              "notes": "[TODO 1 - Giải pháp] Dùng tam giác đồng dạng pinhole với ma trận nội tại K: x = (u - cx)*z/fx, y = (v - cy)*z/fy. Kết quả: 69,870 điểm 3D chuẩn hệ OpenCV."
+            },
+            {
+              "sceneId": "todo2-prob",
+              "notes": "[TODO 2 - Vấn đề] Chiếu ngược 3D về lại ảnh 2D tưởng dễ. Trớ trêu thay: nếu điểm tường xa 5m nằm sau vật gần 3m trong mảng, nó ghi đè lên mất vật trước!"
+            },
+            {
+              "sceneId": "todo2-sol",
+              "notes": "[TODO 2 - Giải pháp] Dùng Z-buffer (np.minimum.at): cùng 1 pixel chỉ giữ z nhỏ nhất. Sai số khứ hồi backproject -> project bằng 0.00 m!"
+            },
+            {
+              "sceneId": "todo3-prob",
+              "notes": "[TODO 3 - Vấn đề] Chấm depth tưởng chỉ cần lấy pred trừ gt. Nhưng gặp pixel NaN là crash, còn gặp predictor lệch tỉ lệ 0.8x thì AbsRel nhảy lên 0.2000, δ1 tụt còn 0.4993 — chấm oan cấu trúc!"
+            },
+            {
+              "sceneId": "todo3-sol",
+              "notes": "[TODO 3 - Giải pháp] Lọc valid_mask (1e-3 < gt < 80m), bật median_scaling nhân median(gt)/median(pred), rồi mới clip [1e-3, 80]. AbsRel giảm gần 5 lần xuống 0.0419, δ1 đạt 1.0000."
+            },
+            {
+              "sceneId": "todo4-prob",
+              "notes": "[TODO 4 - Vấn đề] Sang mô hình relative (pred = 3/z + 0.2), nhân median vẫn sai 0.1222! Mà fit thẳng trên depth (lsq_depth) thì δ1 lại tụt xuống 0.9241 vì 1/z là đường cong."
+            },
+            {
+              "sceneId": "todo4-sol",
+              "notes": "[TODO 4 - Giải pháp] Giải bình phương tối thiểu trong không gian disparity (lsq_disparity: s*pred + t ≈ 1/gt) rồi mới nghịch đảo. AbsRel rơi xuống 0.0397, δ1 = 1.0000 — dù chỉ neo bằng 1.88% điểm LiDAR!"
+            },
+            {
+              "sceneId": "todo5-prob",
+              "notes": "[TODO 5 - Vấn đề] Sang LiDAR: 80% điểm là mặt đường. RANSAC bốc đại 3 viên sỏi dễ bị nghiêng ván khi kéo ra xa 30m, thậm chí bốc nhầm 3 điểm trên bức tường đứng!"
+            },
+            {
+              "sceneId": "todo5-sol",
+              "notes": "[TODO 5 - Giải pháp] RANSAC có seed + chặn góc nghiêng max_tilt (nz >= cos(0.35 rad)) để loại tường, rồi dùng SVD (vt[-1]) ép sát lên hàng vạn điểm inlier. Ground recall 99.0% — nhưng chú ý threshold 0.3m sẽ nuốt mất vật thấp!"
+            },
+            {
+              "sceneId": "todo6-prob",
+              "notes": "[TODO 6 - Vấn đề] Gom cụm DBSCAN xong, nếu đóng hộp cả nhãn nhiễu -1 thì ra 1 cái hộp khổng lồ trùm cả bản đồ; còn mặc định ra tới 38.2 box/khung so với 9.2 nhãn thật."
+            },
+            {
+              "sceneId": "todo6-sol",
+              "notes": "[TODO 6 - Giải pháp] Bỏ nhãn -1, duyệt ID cụm tăng dần, lấy min-max tạo 7 số chuẩn [cx, cy, cz, l, w, h, 0.0] sẵn sàng chấm BEV."
+            },
+            {
+              "sceneId": "todo7-prob",
+              "notes": "[TODO 7 - Vấn đề] Chấm hộp 3D không thể so theo index vì thứ tự khác nhau. Nếu lấy max bừa, 1 hộp to có thể ăn gian công của 2 hộp thật!"
+            },
+            {
+              "sceneId": "todo7-sol",
+              "notes": "[TODO 7 - Giải pháp] Tính ma trận bev_iou rồi ghép cặp 1-1 tối ưu bằng Hungarian (match với IoU >= 0.3). Nhờ vậy mới đo đúng TP/FP/FN: tuned F1 tăng từ 0.31 lên 0.61."
+            },
+            {
+              "sceneId": "todo8-prob",
+              "notes": "[TODO 8 - Vấn đề] Cùng sai 1m theo trục z, nhưng ở mép ảnh tia nhìn đi xiên nên khoảng cách 3D thật sự lớn hơn 1m! Chỉ đo trục z sẽ đánh giá thiếu sai số ở rìa."
+            },
+            {
+              "sceneId": "todo8-sol",
+              "notes": "[TODO 8 - Giải pháp] Nhân |pred - gt| với độ dài tia ||r|| để ra sai số 3D Euclidean thật, báo cáo cả median (0.1503 m) và p95 (0.6909 m)."
+            },
+            {
+              "sceneId": "todo9-prob",
+              "notes": "[TODO 9 - Vấn đề] 1 camera mù tỉ lệ mét. Dùng 2 camera (Stereo SGBM) thì gặp tường đồng màu không kết cấu lại mất khớp (d <= 0 hoặc NaN), xyz_p95 vọt lên 4.73 m!"
+            },
+            {
+              "sceneId": "todo9-sol",
+              "notes": "[TODO 9 - Giải pháp] Bỏ d <= 0 & NaN, áp dụng z = f * B / d. Trên cảnh có kết cấu, stereo đo thẳng ra mét tuyệt đối với AbsRel 0.0428 và xyz_p95 0.6708 m mà không cần AI hay GT."
+            },
+            {
+              "sceneId": "outro",
+              "notes": "Kết bài: 9 TODO khép kín từ pixel 2D -> đám mây 3D -> box BEV, 20/20 verify PASS. 4 câu hỏi cho khán giả: (1) Vì sao lsq_disparity thắng lsq_depth? (2) Tăng RANSAC threshold lên 0.3m giúp F1 tăng gấp đôi nhưng ẩn chứa rủi ro gì? (3) Vì sao ở rìa ảnh sai số XYZ lớn hơn tâm ảnh? (4) Khi nào stereo SGBM hỏng và robot nên tin p95 hay RMSE?"
+            }
+          ],
+          "slideSequences": []
+        }
+      </script>
+    </hyperframes-slideshow>
+  </body>
+</html>

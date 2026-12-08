@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Day 22 · 9 TODO Nhận thức 3D (Robot)</title>
+  <script src="../vendor/gsap.min.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #ffffff;
+      font-family: 'Bahnschrift', 'DIN Alternate', 'Segoe UI', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .scene-frame {
+      position: absolute;
+      top: 0; left: 0;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 68px 96px 64px;
+    }
+
+    /* Semantic Themes (writing-script-slide) */
+    .theme-white { background: #ffffff; color: #0f172a; }
+    .theme-dark  { background: #111318; color: #f8fafc; }
+    .theme-red   { background: #991b1b; color: #ffffff; }
+    .theme-green { background: #065f46; color: #ffffff; }
+
+    .badge {
+      display: inline-block;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 8px 22px;
+      border-radius: 8px;
+      margin-bottom: 18px;
+    }
+    .theme-red .badge   { background: rgba(0,0,0,0.32); color: #fecaca; border: 2px solid #fca5a5; }
+    .theme-dark .badge  { background: rgba(239,68,68,0.18); color: #fca5a5; border: 2px solid #ef4444; }
+    .theme-green .badge { background: rgba(0,0,0,0.28); color: #a7f3d0; border: 2px solid #6ee7b7; }
+    .theme-white .badge { background: #e2e8f0; color: #1e293b; }
+
+    h1.title {
+      font-size: 66px;
+      font-weight: 700;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+    .strike {
+      text-decoration: line-through;
+      text-decoration-thickness: 6px;
+      text-decoration-color: #fca5a5;
+      opacity: 0.82;
+    }
+
+    /* Statement Slide */
+    .statement-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 80px;
+    }
+    .statement-text {
+      font-size: 86px;
+      font-weight: 700;
+      line-height: 1.22;
+      max-width: 1520px;
+    }
+    .statement-sub {
+      margin-top: 36px;
+      font-size: 40px;
+      opacity: 0.85;
+      font-weight: 400;
+    }
+
+    /* Visual Grid (1-3 figures + short caption) */
+    .visuals {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 56px;
+      margin: 28px 0 12px;
+    }
+    .fig-card {
+      flex: 1;
+      max-width: 1280px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .fig-box {
+      width: 100%;
+      height: 580px;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .theme-red .fig-box   { background: rgba(0, 0, 0, 0.24); border: 2px solid rgba(254, 202, 202, 0.35); }
+    .theme-dark .fig-box  { background: #1c1f26; border: 2px solid #334155; }
+    .theme-green .fig-box { background: rgba(0, 0, 0, 0.22); border: 2px solid rgba(167, 243, 208, 0.4); }
+    .theme-white .fig-box { background: #f8fafc; border: 2px solid #cbd5e1; }
+
+    .caption {
+      margin-top: 22px;
+      font-size: 40px;
+      font-weight: 600;
+      text-align: center;
+      letter-spacing: 0.01em;
+    }
+    svg text {
+      font-family: 'Bahnschrift', 'DIN Alternate', 'Segoe UI', system-ui, sans-serif;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- SLIDE 1: HOOK -->
+  <div id="scene-hook" class="scene-frame theme-dark" data-composition-id="hook" data-start="0" data-duration="6">
+    <div><span class="badge" data-anim>DAY 22 · NHÁNH ROBOT · 9 TODO</span></div>
+    <div class="statement-wrap" data-anim>
+      <div class="statement-text">Robot nhìn ảnh <span style="color:#6ee7b7">rõ nét</span>…<br/>nhưng vẫn <span style="color:#f87171">đâm sầm vào tường!</span></div>
+      <div class="statement-sub">Vì ảnh 2D không có mét — 9 TODO biến pixel thành nhận thức 3D</div>
+    </div>
+    <div></div>
+  </div>
+
+  <!-- TODO 1: PROBLEM -->
+  <div id="scene-todo1-prob" class="scene-frame theme-red" data-composition-id="todo1-prob" data-start="6" data-duration="6">
+    <div>
+      <span class="badge" data-anim>TODO 1 · VẤN ĐỀ · backproject</span>
+      <h1 class="title" data-anim>Biết độ sâu z rồi — <span class="strike">nhưng vẫn mù rộng cao!</span></h1>
+    </div>
+    <div class="visuals">
+      <div class="fig-card" data-anim>
+        <div class="fig-box">
+          <svg viewBox="0 0 900 440" width="100%" height="100%">
+            <rect x="70" y="70" width="300" height="280" rx="14" fill="#450a0a" stroke="#fca5a5" stroke-width="4"/>
+            <text x="220" y="130" fill="#fecaca" font-size="32" font-weight="700" text-anchor="middle">ẢNH DEPTH 2D</text>
+            <circle cx="220" cy="220" r="14" fill="#f87171"/>
+            <text x="220" y="275" fill="#ffffff" font-size="30" text-anchor="middle">pixel (v, u) -> z = 4.0 m</text>
+            <text x="450" y="220" fill="#fca5a5" font-size="64" font-weight="700" text-anchor="middle">?</text>
+            <rect x="520" y="70" width="320" height="280" rx="14" fill="none" stroke="#fca5a5" stroke-width="4" stroke-dasharray="12 10"/>
+            <text x="680" y="185" fill="#fecaca" font-size="34" font-weight="700" text-anchor="middle">KHÔNG BIẾT (x, y)</text>
+            <text x="680" y="245" fill="#fecaca" font-size="30" text-anchor="middle">Vật rộng 0.2 m hay 2 m?</text>
+          </svg>
+        </div>
+        <div class="caption">Chỉ có z — chưa có tọa độ 3D</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODO 1: SOLUTION -->
+  <div id="scene-todo1-sol" class="scene-frame theme-green" data-composition-id="todo1-sol" data-start="12" data-duration="6">
+    <div>
+      <span class="badge" data-anim>TODO 1 · GIẢI PHÁP · backproject</span>
+      <h1 class="title" data-anim>Tam giác đồng dạng Pinhole: biến pixel thành mét 3D</h1>
+    </div>
+    <div class="visuals">
+      <div class="fig-card" data-anim>
+        <div class="fig-box">
+          <svg viewBox="0 0 960 440" width="100%" height="100%">
+            <circle cx="110" cy="220" r="14" fill="#6ee7b7"/>
+            <text x="110" y="270" fill="#a7f3d0" font-size="28" font-weight="700" text-anchor="middle">O (Cam)</text>
+            <line x1="110" y1="220" x2="780" y2="95" stroke="#6ee7b7" stroke-width="5"/>
+            <line x1="110" y1="220" x2="780" y2="220" stroke="#a7f3d0" stroke-width="3" stroke-dasharray="10 8"/>
+            <line x1="330" y1="120" x2="330" y2="320" stroke="#ffffff" stroke-width="5"/>
+            <circle cx="330" cy="179" r="9" fill="#fde047"/>
+            <text x="330" y="365" fill="#ffffff" font-size="28" text-anchor="middle">Mặt ảnh (f, cx, cy)</text>
+            <circle cx="780" cy="95" r="14" fill="#fde047"/>
+            <text x="780" y="65" fill="#fde047" font-size="32" font-weight="700" text-anchor="middle">P (x, y, z)</text>
+            <rect x="430" y="255" width="470" height="125" rx="14" fill="rgba(0,0,0,0.35)" stroke="#6ee7b7" stroke-width="3"/>
+            <text x="665" y="305" fill="#ffffff" font-size="32" font-weight="700" text-anchor="middle">x = (u - cx) · z / fx</text>
+            <text x="665" y="352" fill="#ffffff" font-size="32" font-weight="700" text-anchor="middle">y = (v - cy) · z / fy</text>
+          </svg>
+        </div>
+        <div class="caption">69,870 điểm 3D chuẩn hệ OpenCV</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODO 2: PROBLEM -->
+  <div id="scene-todo2-prob" class="scene-frame theme-red" data-composition-id="todo2-prob" data-start="18" data-duration="6">
+    <div>
+      <span class="badge" data-anim>TODO 2 · VẤN ĐỀ · project_points</span>
+      <h1 class="title" data-anim>Chiếu 3D về ảnh: <span class="strike">bức tường sau đè mất vật trước!</span></h1>
+    </div>
+    <div class="visuals">
+      <div class="fig-card" data-anim>
+        <div class="fig-box">
+          <svg viewBox="0 0 920 440" width="100%" height="100%">
+            <circle cx="100" cy="220" r="14" fill="#ffffff"/>
+            <line x1="100" y1="220" x2="800" y2="220" stroke="#fca5a5" stroke-width="5"/>
+            <circle cx="380" cy="220" r="22" fill="#fde047"/>
+            <text x="380" y="170" fill="#fde047" font-size="30" font-weight="700" text-anchor="middle">Vật gần z = 3 m</text>
+            <circle cx="720" cy="220" r="22" fill="#f87171"/>
+            <text x="720" y="170" fill="#fecaca" font-size="30" font-weight="700" text-anchor="middle">Tường xa z = 5 m</text>
+            <rect x="260" y="290" width="460" height="90" rx="12" fill="rgba(0,0,0,0.38)" stroke="#fca5a5" stroke-width="3"/>
+            <text x="490" y="347" fill="#ffffff" font-size="32" font-weight="700" text-anchor="middle">Ghi đè theo thứ tự mảng → Sai z = 5 m!</text>
+          </svg>
+        </div>
+        <div class="caption">Không z-buffer = nhìn xuyên tường</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODO 2: SOLUTION -->
+  <div id="scene-todo2-sol" class="scene-frame theme-green" data-composition-id="todo2-sol" data-start="24" data-duration="6">
+    <div>
+      <span class="badge" data-anim>TODO 2 · GIẢI PHÁP · project_points</span>
+      <h1 class="title" data-anim>Z-buffer: nhiều điểm chung 1 pixel → giữ z nhỏ nhất</h1>
+    </div>
+    <div class="visuals">
+      <div class="fig-card" data-anim>
+        <div class="fig-box">
+          <svg viewBox="0 0 920 440" width="100%" height="100%">
+            <rect x="80" y="80" width="320" height="270" rx="14" fill="rgba(0,0,0,0.3)" stroke="#6ee7b7" stroke-width="4"/>
+            <text x="240" y="150" fill="#a7f3d0" font-size="30" font-weight="700" text-anchor="middle">1. Lọc z &gt; 0 &amp; trong ảnh</text>
+            <text x="240" y="215" fill="#ffffff" font-size="30" text-anchor="middle">u = round(fx·x/z + cx)</text>
+            <text x="240" y="265" fill="#ffffff" font-size="30" text-anchor="middle">v = round(fy·y/z + cy)</text>
+            <line x1="420" y1="215" x2="510" y2="215" stroke="#6ee7b7" stroke-width="6"/>
+            <polygon points="510,200 540,215 510,230" fill="#6ee7b7"/>
+            <rect x="550" y="80" width="300" height="270" rx="14" fill="rgba(0,0,0,0.3)" stroke="#fde047" stroke-width="4"/>
+            <text x="700" y="155" fill="#fde047" font-size="34" font-weight="700" text-anchor="middle">np.minimum.at</text>
+            <text x="700" y="220" fill="#ffffff" font-size="32" text-anchor="middle">min(5 m, 3 m) = 3 m</text>
+            <text x="700" y="285" fill="#a7f3d0" font-size="28" text-anchor="middle">Round-trip error: 0.00 m</text>
+          </svg>
+        </div>
+        <div class="caption">Khớp khít khi chiếu khứ hồi</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODO 3: PROBLEM -->
+  <div id="scene-todo3-prob" class="scene-frame theme-red" data-composition-id="todo3-prob" data-start="30" data-duration="6">
+    <div>
+      <span class="badge" data-anim>TODO 3 · VẤN ĐỀ · depth_metrics</span>
+      <h1 class="title" data-anim>Bẫy NaN và sai tỉ lệ: <span class="strike">chấm thẳng → oan ức!</span></h1>
+    </div>
+    <div class="visuals">
+      <div class="fig-card" data-anim>
+        <div class="fig-box">
+          <svg viewBox="0 0 920 440" width="100%" height="100%">
+            <rect x="70" y="80" width="350" height="260" rx="14" fill="rgba(0,0,0,0.3)" stroke="#fca5a5" stroke-width="4"/>
+            <text x="245" y="155" fill="#fecaca" font-size="34" font-weight="700" text-anchor="middle">Bẫy 1: Hố đen GT</text>
+            <text x="245" y="225" fill="#ffffff" font-size="30" text-anchor="middle">Bầu trời = NaN / 0</text>
+            <text x="245" y="275" fill="#ffffff" font-size="30" text-anchor="middle">Chia 0 → Crash!</text>
+            <rect x="490" y="80" width="360" height="260" rx="14" fill="rgba(0,0,0,0.3)" stroke="#fca5a5" stroke-width="4"/>
+            <text x="670" y="155" fill="#fecaca" font-size="34" font-weight="700" text-anchor="middle">Bẫy 2: Lệch tỉ lệ 0.8x</text>
+            <text x="670" y="225" fill="#ffffff" font-size="32" text-anchor="middle">AbsRel: 0.2000</text>
+            <text x="670" y="275" fill="#fde047" font-size="32" font-weight="700" text-anchor="middle">δ1 tụt còn 0.4993</text>
+          </svg>
+        </div>
+        <div class="caption">Đo đúng hình dáng vẫn bị chấm trượt</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODO 3: SOLUTION -->
+  <div id="scene-todo3-sol" class="scene-frame theme-green" data-composition-id="todo3-sol" data-start="36" data-duration="6">
+    <div>
+      <span class="badge" data-anim>TODO 3 · GIẢI PHÁP · depth_metrics</span>
+      <h1 class="title" data-anim>Lọc valid_mask + Median Scaling + 6 chỉ số chuẩn</h1>
+    </div>
+    <div class="visuals">
+      <div class="fig-card" data-anim>
+        <div class="fig-box">
+          <svg viewBox="0 0 960 440" width="100%" height="100%">
+            <rect x="60" y="95" width="260" height="240" rx="14" fill="rgba(0,0,0,0.3)" stroke="#6ee7b7" stroke-width="3"/>
+            <text x="190" y="170" fill="#a7f3d0" font-size="30" font-weight="700" text-anchor="middle">1. valid_mask</text>
+            <text x="190" y="230" fill="#ffffff" font-size="28" text-anchor="middle">1e-3 &lt; gt &lt; 80 m</text>
+            <text x="190" y="280" fill="#ffffff" font-size="26" text-anchor="middle">Hữu hạn 100%</text>
+            <rect x="355" y="95" width="260" height="240" rx="14" fill="rgba(0,0,0,0.3)" stroke="#6ee7b7" stroke-width="3"/>
+            <text x="485" y="170" fill="#a7f3d0" font-size="30" font-weight="700" text-anchor="middle">2. Median Scale</text>
+            <text x="485" y="230" fill="#ffffff" font-size="28" text-anchor="middle">s = med(gt)/med(p)</text>
+            <text x="485" y="280" fill="#fde047" font-size="26" font-weight="700" text-anchor="middle">Clip [1e-3, 80] SAU</text>
+            <rect x="650" y="95" width="250" height="240" rx="14" fill="rgba(0,0,0,0.3)" stroke="#fde047" stroke-width="3"/>
+            <text x="775" y="170" fill="#fde047" font-size="30" font-weight="700" text-anchor="middle">3. Kết quả noisy</text>
+            <text x="775" y="230" fill="#ffffff" font-size="30" font-weight="700" text-anchor="middle">AbsRel: 0.0419</text>
+            <text x="775" y="280" fill="#6ee7b7" font-size="30" font-weight="700" text-anchor="middle">δ1: 1.0000</text>
+          </svg>
+        </div>
+        <div class="caption">AbsRel giảm gần 5 lần sau scale</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODO 4: PROBLEM -->
+  <div id="scene-todo4-prob" class="scene-frame theme-red" data-composition-id="todo4-prob" data-start="42" data-duration="6">
+    <div>
+      <span class="badge" data-anim>TODO 4 · VẤN ĐỀ · fit_scale_shift</span>
+      <h1 class="title" data-anim>Nhân median hay fit depth vẫn méo vì <span class="strike">lệch shift t và 1/z!</span></h1>
+    </div>
+    <div class="visuals">
+      <div class="fig-card" data-anim>
+        <div class="fig-box">
+          <svg viewBox="0 0 920 440" width="100%" height="100%">
+            <rect x="70" y="90" width="350" height="250" rx="14" fill="rgba(0,0,0,0.3)" stroke="#fca5a5" stroke-width="3"/>
+            <text x="245" y="160" fill="#fecaca" font-size="32" font-weight="700" text-anchor="middle">Mô hình relative</text>
+            <text x="245" y="220" fill="#ffffff" font-size="34" font-weight="700" text-anchor="middle">pred = 3.0 / z + 0.2</text>
+            <text x="245" y="285" fill="#fde047" font-size="28" text-anchor="middle">Có cả scale (a) &amp; shift (b)</text>
+            <rect x="490" y="90" width="360" height="250" rx="14" fill="rgba(0,0,0,0.3)" stroke="#fca5a5" stroke-width="3"/>
+            <text x="670" y="160" fill="#fecaca" font-size="32" font-weight="700" text-anchor="middle">Fit thẳng trên depth</text>
+            <text x="670" y="225" fill="#ffffff" font-size="32" text-anchor="middle">AbsRel: 0.0786</text>
+            <text x="670" y="285" fill="#fca5a5" font-size="32" font-weight="700" text-anchor="middle">δ1 tụt còn 0.9241</text>
+          </svg>
+        </div>
+        <div class="caption">Đường thẳng không khớp nổi đường cong 1/z</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODO 4: SOLUTION -->
+  <div id="scene-todo4-sol" class="scene-frame theme-green" data-composition-id="todo4-sol" data-start="48" data-duration="6">
+    <div>
+      <span class="badge" data-anim>TODO 4 · GIẢI PHÁP · fit_scale_shift</span>
+      <h1 class="title" data-anim>lsq_disparity: giải (s, t) trên 1/gt rồi mới nghịch đảo</h1>
+    </div>
+    <div class="visuals">
+      <div class="fig-card" data-anim>
+        <div class="fig-box">
+          <svg viewBox="0 0 940 440" width="100%" height="100%">
+            <rect x="65" y="90" width="390" height="260" rx="14" fill="rgba(0,0,0,0.3)" stroke="#6ee7b7" stroke-width="4"/>
+            <text x="260" y="160" fill="#a7f3d0" font-size="32" font-weight="700" text-anchor="middle">Giải lstsq trong disparity</text>
+            <text x="260" y="225" fill="#ffffff" font-size="34" font-weight="700" text-anchor="middle">s · pred + t ≈ 1 / gt</text>
+            <text x="260" y="290" fill="#fde047" font-size="28" text-anchor="middle">s = 0.3297 · t = -0.0635</text>
+            <line x1="475" y1="220" x2="545" y2="220" stroke="#6ee7b7" stroke-width="6"/>
+            <polygon points="545,205 575,220 545,235" fill="#6ee7b7"/>
+            <rect x="585" y="90" width="290" height="260" rx="14" fill="rgba(0,0,0,0.3)" stroke="#fde047" stroke-width="4"/>
+            <text x="730" y="160" fill="#fde047" font-size="32" font-weight="700" text-anchor="middle">Kết quả mét</text>
+            <text x="730" y="225" fill="#ffffff" font-size="34" font-weight="700" text-anchor="middle">AbsRel: 0.0397</text>
+            <text x="730" y="285" fill="#6ee7b7" font-size="34" font-weight="700" text-anchor="middle">δ1: 1.0000</text>
+          </svg>
+        </div>
+        <div class="caption">Dù chỉ dùng 1.88% điểm LiDAR vẫn chuẩn</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODO 5: PROBLEM -->
+  <div id="scene-todo5-prob" class="scene-frame theme-red" data-composition-id="todo5-prob" data-start="54" data-duration="6">
+    <div>
+      <span class="badge" data-anim>TODO 5 · VẤN ĐỀ · ground_plane</span>
+      <h1 class="title" data-anim>80% là mặt đường + tường đứng + <span class="strike">3 điểm rung!</span></h1>
+    </div>
+    <div class="visuals">
+      <div class="fig-card" data-anim>
+        <div class="fig-box">
+          <svg viewBox="0 0 920 440" width="100%" height="100%">
+            <line x1="120" y1="330" x2="560" y2="270" stroke="#fca5a5" stroke-width="6"/>
+            <circle cx="170" cy="323" r="10" fill="#fde047"/>
+            <circle cx="340" cy="300" r="10" fill="#fde047"/>
+            <circle cx="510" cy="277" r="10" fill="#fde047"/>
+            <text x="340" y="220" fill="#fde047" font-size="30" font-weight="700" text-anchor="middle">3 viên sỏi → tấm ván nghiêng!</text>
+            <line x1="720" y1="70" x2="720" y2="350" stroke="#f87171" stroke-width="10"/>
+            <text x="720" y="395" fill="#fecaca" font-size="30" font-weight="700" text-anchor="middle">Tường đứng dễ bị nhầm!</text>
+          </svg>
+        </div>
+        <div class="caption">Nhầm tường hoặc nghiêng ván → hỏng cả khung</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODO 5: SOLUTION -->
+  <div id="scene-todo5-sol" class="scene-frame theme-green" data-composition-id="todo5-sol" data-start="60" data-duration="6">
+    <div>
+      <span class="badge" data-anim>TODO 5 · GIẢI PHÁP · ground_plane</span>
+      <h1 class="title" data-anim>RANSAC chặn max_tilt + SVD refit trên hàng vạn điểm</h1>
+    </div>
+    <div class="visuals">
+      <div class="fig-card" data-anim>
+        <div class="fig-box">
+          <svg viewBox="0 0 940 440" width="100%" height="100%">
+            <rect x="60" y="95" width="380" height="250" rx="14" fill="rgba(0,0,0,0.3)" stroke="#6ee7b7" stroke-width="4"/>
+            <text x="250" y="165" fill="#a7f3d0" font-size="32" font-weight="700" text-anchor="middle">1. RANSAC + max_tilt</text>
+            <text x="250" y="225" fill="#ffffff" font-size="30" text-anchor="middle">Bốc 3 điểm · loại tường</text>
+            <text x="250" y="275" fill="#ffffff" font-size="28" text-anchor="middle">nz ≥ cos(0.35 rad)</text>
+            <line x1="460" y1="220" x2="530" y2="220" stroke="#6ee7b7" stroke-width="6"/>
+            <polygon points="530,205 560,220 530,235" fill="#6ee7b7"/>
+            <rect x="570" y="95" width="310" height="250" rx="14" fill="rgba(0,0,0,0.3)" stroke="#fde047" stroke-width="4"/>
+            <text x="725" y="165" fill="#fde047" font-size="32" font-weight="700" text-anchor="middle">2. SVD Refit (vt[-1])</text>
+            <text x="725" y="225" fill="#ffffff" font-size="30" text-anchor="middle">Ép sát ~40.000 điểm</text>
+            <text x="725" y="275" fill="#6ee7b7" font-size="28" font-weight="700" text-anchor="middle">Ground recall: 99.0%</text>
+          </svg>
+        </div>
+        <div class="caption">Nhưng threshold lớn (0.3 m) sẽ nuốt vật thấp!</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODO 6: PROBLEM -->
+  <div id="scene-todo6-prob" class="scene-frame theme-red" data-composition-id="todo6-prob" data-start="66" data-duration="6">
+    <div>
+      <span class="badge" data-anim>TODO 6 · VẤN ĐỀ · cluster_boxes</span>
+      <h1 class="title" data-anim>Đóng hộp mọi nhãn DBSCAN → <span class="strike">nhiễu -1 tạo hộp khổng lồ!</span></h1>
+    </div>
+    <div class="visuals">
+      <div class="fig-card" data-anim>
+        <div class="fig-box">
+          <svg viewBox="0 0 900 440" width="100%" height="100%">
+            <rect x="110" y="60" width="680" height="320" rx="12" fill="none" stroke="#fca5a5" stroke-width="6" stroke-dasharray="14 10"/>
+            <circle cx="150" cy="100" r="9" fill="#fca5a5"/>
+            <circle cx="740" cy="340" r="9" fill="#fca5a5"/>
+            <circle cx="680" cy="95" r="9" fill="#fca5a5"/>
+            <text x="450" y="215" fill="#ffffff" font-size="36" font-weight="700" text-anchor="middle">Gom nhãn -1 = 1 cái hộp trùm cả bản đồ!</text>
+            <text x="450" y="275" fill="#fecaca" font-size="30" text-anchor="middle">38.2 box/khung (nhãn thật chỉ có 9.2)</text>
+          </svg>
+        </div>
+        <div class="caption">Điểm nhiễu cô lập phá hỏng mọi hộp</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODO 6: SOLUTION -->
+  <div id="scene-todo6-sol" class="scene-frame theme-green" data-composition-id="todo6-sol" data-start="72" data-duration="6">
+    <div>
+      <span class="badge" data-anim>TODO 6 · GIẢI PHÁP · cluster_boxes</span>
+      <h1 class="title" data-anim>Bỏ nhãn -1, đóng hộp 3D theo min–max từng cụm</h1>
+    </div>
+    <div class="visuals">
+      <div class="fig-card" data-anim>
+        <div class="fig-box">
+          <svg viewBox="0 0 920 440" width="100%" height="100%">
+            <rect x="100" y="100" width="280" height="230" rx="12" fill="rgba(0,0,0,0.3)" stroke="#6ee7b7" stroke-width="5"/>
+            <circle cx="180" cy="180" r="10" fill="#fde047"/>
+            <circle cx="240" cy="220" r="10" fill="#fde047"/>
+            <circle cx="290" cy="170" r="10" fill="#fde047"/>
+            <text x="240" y="295" fill="#a7f3d0" font-size="28" font-weight="700" text-anchor="middle">Cụm 0 (bỏ -1)</text>
+            <rect x="460" y="100" width="380" height="230" rx="14" fill="rgba(0,0,0,0.3)" stroke="#fde047" stroke-width="4"/>
+            <text x="650" y="170" fill="#fde047" font-size="32" font-weight="700" text-anchor="middle">7 số chuẩn BEV</text>
+            <text x="650" y="230" fill="#ffffff" font-size="30" text-anchor="middle">Tâm: (lo + hi) / 2</text>
+            <text x="650" y="280" fill="#ffffff" font-size="30" text-anchor="middle">Cỡ: hi - lo · yaw = 0</text>
+          </svg>
+        </div>
+        <div class="caption">Tăng dần theo ID cụm · Sẵn sàng chấm BEV</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODO 7: PROBLEM -->
+  <div id="scene-todo7-prob" class="scene-frame theme-red" data-composition-id="todo7-prob" data-start="78" data-duration="6">
+    <div>
+      <span class="badge" data-anim>TODO 7 · VẤN ĐỀ · evaluate_boxes</span>
+      <h1 class="title" data-anim>Hộp lệch thứ tự: <span class="strike">1 hộp to ăn gian công của 2 hộp thật!</span></h1>
+    </div>
+    <div class="visuals">
+      <div class="fig-card" data-anim>
+        <div class="fig-box">
+          <svg viewBox="0 0 900 440" width="100%" height="100%">
+            <rect x="140" y="120" width="170" height="190" fill="rgba(255,255,255,0.12)" stroke="#ffffff" stroke-width="4"/>
+            <text x="225" y="100" fill="#ffffff" font-size="28" font-weight="700" text-anchor="middle">Truth 0</text>
+            <rect x="360" y="120" width="170" height="190" fill="rgba(255,255,255,0.12)" stroke="#ffffff" stroke-width="4"/>
+            <text x="445" y="100" fill="#ffffff" font-size="28" font-weight="700" text-anchor="middle">Truth 1</text>
+            <rect x="180" y="145" width="320" height="140" fill="rgba(253,224,71,0.22)" stroke="#fde047" stroke-width="5" stroke-dasharray="10 8"/>
+            <text x="340" y="365" fill="#fde047" font-size="32" font-weight="700" text-anchor="middle">1 Pred đè 2 Truth → nếu không khóa 1-1 sẽ tính đúp!</text>
+          </svg>
+        </div>
+        <div class="caption">So index thẳng hay lấy max đều sai</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODO 7: SOLUTION -->
+  <div id="scene-todo7-sol" class="scene-frame theme-green" data-composition-id="todo7-sol" data-start="84" data-duration="6">
+    <div>
+      <span class="badge" data-anim>TODO 7 · GIẢI PHÁP · evaluate_boxes</span>
+      <h1 class="title" data-anim>Ma trận BEV IoU + Ghép cặp 1-1 Hungarian</h1>
+    </div>
+    <div class="visuals">
+      <div class="fig-card" data-anim>
+        <div class="fig-box">
+          <svg viewBox="0 0 920 440" width="100%" height="100%">
+            <rect x="80" y="95" width="340" height="250" rx="14" fill="rgba(0,0,0,0.3)" stroke="#6ee7b7" stroke-width="4"/>
+            <text x="250" y="165" fill="#a7f3d0" font-size="32" font-weight="700" text-anchor="middle">Ma trận (n_truth × n_pred)</text>
+            <text x="250" y="230" fill="#ffffff" font-size="30" text-anchor="middle">scores[i, j] = bev_iou</text>
+            <text x="250" y="285" fill="#ffffff" font-size="28" text-anchor="middle">Ngưỡng IoU ≥ 0.3</text>
+            <line x1="440" y1="220" x2="510" y2="220" stroke="#6ee7b7" stroke-width="6"/>
+            <polygon points="510,205 540,220 510,235" fill="#6ee7b7"/>
+            <rect x="550" y="95" width="300" height="250" rx="14" fill="rgba(0,0,0,0.3)" stroke="#fde047" stroke-width="4"/>
+            <text x="700" y="165" fill="#fde047" font-size="32" font-weight="700" text-anchor="middle">match() 1-1 tối ưu</text>
+            <text x="700" y="230" fill="#ffffff" font-size="30" text-anchor="middle">TP · FP · FN</text>
+            <text x="700" y="285" fill="#6ee7b7" font-size="28" font-weight="700" text-anchor="middle">Tuned F1: 0.31 → 0.61</text>
+          </svg>
+        </div>
+        <div class="caption">Công bằng tuyệt đối cho mọi cụm</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODO 8: PROBLEM -->
+  <div id="scene-todo8-prob" class="scene-frame theme-red" data-composition-id="todo8-prob" data-start="90" data-duration="6">
+    <div>
+      <span class="badge" data-anim>TODO 8 · VẤN ĐỀ · xyz_error</span>
+      <h1 class="title" data-anim>Cùng sai 1 m chiều z — <span class="strike">nhưng mép ảnh lệch 3D xa hơn tâm!</span></h1>
+    </div>
+    <div class="visuals">
+      <div class="fig-card" data-anim>
+        <div class="fig-box">
+          <svg viewBox="0 0 920 440" width="100%" height="100%">
+            <circle cx="130" cy="280" r="12" fill="#ffffff"/>
+            <line x1="130" y1="280" x2="770" y2="280" stroke="#a7f3d0" stroke-width="4" stroke-dasharray="8 8"/>
+            <line x1="130" y1="280" x2="770" y2="95" stroke="#fde047" stroke-width="6"/>
+            <circle cx="560" cy="280" r="10" fill="#ffffff"/>
+            <circle cx="720" cy="280" r="10" fill="#fca5a5"/>
+            <text x="640" y="330" fill="#ffffff" font-size="28" text-anchor="middle">Ở tâm: Δz = 1m → Δ3D = 1.0 m</text>
+            <circle cx="560" cy="156" r="10" fill="#ffffff"/>
+            <circle cx="720" cy="110" r="10" fill="#fde047"/>
+            <text x="640" y="72" fill="#fde047" font-size="30" font-weight="700" text-anchor="middle">Ở mép: Δz = 1m → Δ3D &gt; 1.0 m!</text>
+          </svg>
+        </div>
+        <div class="caption">Chỉ đo trục z sẽ đánh giá thiếu sai số rìa</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODO 8: SOLUTION -->
+  <div id="scene-todo8-sol" class="scene-frame theme-green" data-composition-id="todo8-sol" data-start="96" data-duration="6">
+    <div>
+      <span class="badge" data-anim>TODO 8 · GIẢI PHÁP · xyz_error</span>
+      <h1 class="title" data-anim>Nhân độ dài tia ||r|| → đo đúng mét 3D (median &amp; p95)</h1>
+    </div>
+    <div class="visuals">
+      <div class="fig-card" data-anim>
+        <div class="fig-box">
+          <svg viewBox="0 0 940 440" width="100%" height="100%">
+            <rect x="65" y="95" width="440" height="250" rx="14" fill="rgba(0,0,0,0.3)" stroke="#6ee7b7" stroke-width="4"/>
+            <text x="285" y="165" fill="#a7f3d0" font-size="30" font-weight="700" text-anchor="middle">Độ dài tia từng pixel</text>
+            <text x="285" y="230" fill="#ffffff" font-size="28" text-anchor="middle">||r|| = √(((u-cx)/fx)² + ((v-cy)/fy)² + 1)</text>
+            <text x="285" y="285" fill="#fde047" font-size="30" font-weight="700" text-anchor="middle">|P_pred - P_gt| = |pred - gt| · ||r||</text>
+            <rect x="545" y="95" width="330" height="250" rx="14" fill="rgba(0,0,0,0.3)" stroke="#fde047" stroke-width="4"/>
+            <text x="710" y="165" fill="#fde047" font-size="32" font-weight="700" text-anchor="middle">Số đo noisy</text>
+            <text x="710" y="230" fill="#ffffff" font-size="32" font-weight="700" text-anchor="middle">median: 0.1503 m</text>
+            <text x="710" y="285" fill="#6ee7b7" font-size="32" font-weight="700" text-anchor="middle">p95: 0.6909 m</text>
+          </svg>
+        </div>
+        <div class="caption">95% điểm sai không quá 0.69 m</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODO 9: PROBLEM -->
+  <div id="scene-todo9-prob" class="scene-frame theme-red" data-composition-id="todo9-prob" data-start="102" data-duration="6">
+    <div>
+      <span class="badge" data-anim>TODO 9 · VẤN ĐỀ · disparity_to_depth</span>
+      <h1 class="title" data-anim>1 mắt mù tỉ lệ mét — <span class="strike">còn 2 mắt gặp tường trơn thành NaN!</span></h1>
+    </div>
+    <div class="visuals">
+      <div class="fig-card" data-anim>
+        <div class="fig-box">
+          <svg viewBox="0 0 920 440" width="100%" height="100%">
+            <rect x="70" y="90" width="350" height="260" rx="14" fill="rgba(0,0,0,0.3)" stroke="#fca5a5" stroke-width="3"/>
+            <text x="245" y="165" fill="#fecaca" font-size="32" font-weight="700" text-anchor="middle">Tường đồng màu</text>
+            <text x="245" y="230" fill="#ffffff" font-size="30" text-anchor="middle">SGBM không tìm được khớp</text>
+            <text x="245" y="285" fill="#fde047" font-size="30" text-anchor="middle">disparity ≤ 0 hoặc NaN</text>
+            <rect x="490" y="90" width="360" height="260" rx="14" fill="rgba(0,0,0,0.3)" stroke="#fca5a5" stroke-width="3"/>
+            <text x="670" y="165" fill="#fecaca" font-size="32" font-weight="700" text-anchor="middle">Hậu quả mất kết cấu</text>
+            <text x="670" y="230" fill="#ffffff" font-size="32" text-anchor="middle">Độ phủ tụt: 0.7721</text>
+            <text x="670" y="285" fill="#fca5a5" font-size="32" font-weight="700" text-anchor="middle">xyz_p95 vọt 4.73 m!</text>
+          </svg>
+        </div>
+        <div class="caption">Chia d ≤ 0 sẽ sinh khoảng cách âm hoặc inf</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TODO 9: SOLUTION -->
+  <div id="scene-todo9-sol" class="scene-frame theme-green" data-composition-id="todo9-sol" data-start="108" data-duration="6">
+    <div>
+      <span class="badge" data-anim>TODO 9 · GIẢI PHÁP · disparity_to_depth</span>
+      <h1 class="title" data-anim>Stereo z = f · B / d: ra thẳng mét tuyệt đối!</h1>
+    </div>
+    <div class="visuals">
+      <div class="fig-card" data-anim>
+        <div class="fig-box">
+          <svg viewBox="0 0 940 440" width="100%" height="100%">
+            <rect x="70" y="95" width="380" height="250" rx="14" fill="rgba(0,0,0,0.3)" stroke="#6ee7b7" stroke-width="4"/>
+            <text x="260" y="165" fill="#a7f3d0" font-size="32" font-weight="700" text-anchor="middle">Bỏ d ≤ 0 &amp; NaN</text>
+            <text x="260" y="230" fill="#ffffff" font-size="38" font-weight="700" text-anchor="middle">z = (f · B) / d</text>
+            <text x="260" y="290" fill="#ffffff" font-size="28" text-anchor="middle">B = 0.12 m · f = 207.8 px</text>
+            <rect x="490" y="95" width="380" height="250" rx="14" fill="rgba(0,0,0,0.3)" stroke="#fde047" stroke-width="4"/>
+            <text x="680" y="165" fill="#fde047" font-size="32" font-weight="700" text-anchor="middle">Cảnh có kết cấu (5–9)</text>
+            <text x="680" y="230" fill="#ffffff" font-size="32" font-weight="700" text-anchor="middle">AbsRel: 0.0428</text>
+            <text x="680" y="285" fill="#6ee7b7" font-size="32" font-weight="700" text-anchor="middle">xyz_p95: 0.6708 m</text>
+          </svg>
+        </div>
+        <div class="caption">Không cần AI hay GT vẫn đo đúng mét</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 20: OUTRO -->
+  <div id="scene-outro" class="scene-frame theme-green" data-composition-id="outro" data-start="114" data-duration="6">
+    <div><span class="badge" data-anim>TỔNG KẾT · 20/20 VERIFY PASS</span></div>
+    <div class="statement-wrap" data-anim>
+      <div class="statement-text">Từ Pixel 2D đến Box 3D —<br/><span style="color:#fde047">Không còn điểm mù!</span></div>
+      <div class="statement-sub">4 câu hỏi thảo luận ở Presenter Notes (nhấn P để mở)</div>
+    </div>
+    <div></div>
+  </div>
+
+  <!-- Root timeline -->
+  <script>
+    (function () {
+      window.__timelines = window.__timelines || {};
+      var tl = gsap.timeline({ paused: true });
+      tl.to({}, { duration: 120 });
+      window.__timelines["root"] = tl;
+    })();
+  </script>
+
+  <!-- Visibility & Entrances -->
+  <script>
+    (function () {
+      var scenes = [
+        { id: "scene-hook", start: 0, end: 6 },
+        { id: "scene-todo1-prob", start: 6, end: 12 },
+        { id: "scene-todo1-sol", start: 12, end: 18 },
+        { id: "scene-todo2-prob", start: 18, end: 24 },
+        { id: "scene-todo2-sol", start: 24, end: 30 },
+        { id: "scene-todo3-prob", start: 30, end: 36 },
+        { id: "scene-todo3-sol", start: 36, end: 42 },
+        { id: "scene-todo4-prob", start: 42, end: 48 },
+        { id: "scene-todo4-sol", start: 48, end: 54 },
+        { id: "scene-todo5-prob", start: 54, end: 60 },
+        { id: "scene-todo5-sol", start: 60, end: 66 },
+        { id: "scene-todo6-prob", start: 66, end: 72 },
+        { id: "scene-todo6-sol", start: 72, end: 78 },
+        { id: "scene-todo7-prob", start: 78, end: 84 },
+        { id: "scene-todo7-sol", start: 84, end: 90 },
+        { id: "scene-todo8-prob", start: 90, end: 96 },
+        { id: "scene-todo8-sol", start: 96, end: 102 },
+        { id: "scene-todo9-prob", start: 102, end: 108 },
+        { id: "scene-todo9-sol", start: 108, end: 114 },
+        { id: "scene-outro", start: 114, end: 120 }
+      ];
+      var lastActiveId = null;
+
+      function fireEntrance(sceneEl) {
+        var animEls = sceneEl.querySelectorAll("[data-anim]");
+        if (!animEls.length || !window.gsap) return;
+        gsap.from(animEls, {
+          opacity: 0,
+          y: 26,
+          duration: 0.38,
+          stagger: 0.06,
+          ease: "power2.out",
+          overwrite: true
+        });
+      }
+
+      function updateVisibility(t) {
+        for (var i = 0; i < scenes.length; i++) {
+          var s = scenes[i];
+          var el = document.getElementById(s.id);
+          if (!el) continue;
+          var active = t >= s.start && t < s.end;
+          el.style.opacity = active ? "1" : "0";
+          el.style.visibility = active ? "visible" : "hidden";
+          el.style.pointerEvents = active ? "auto" : "none";
+          if (active && lastActiveId !== s.id) {
+            lastActiveId = s.id;
+            fireEntrance(el);
+          }
+        }
+      }
+
+      window.__hfSetTime = updateVisibility;
+      updateVisibility(0);
+
+      var root = window.__timelines && window.__timelines["root"];
+      if (root) {
+        root.eventCallback("onUpdate", function () {
+          updateVisibility(root.time());
+        });
+      }
+    })();
+  </script>
+
+  <!-- Scenes bootstrap postMessage -->
+  <script>
+    (function () {
+      var FPS = 30;
+      var totalSeconds = 120;
+      var scenes = [
+        { id: "hook", start: 0, duration: 6 },
+        { id: "todo1-prob", start: 6, duration: 6 },
+        { id: "todo1-sol", start: 12, duration: 6 },
+        { id: "todo2-prob", start: 18, duration: 6 },
+        { id: "todo2-sol", start: 24, duration: 6 },
+        { id: "todo3-prob", start: 30, duration: 6 },
+        { id: "todo3-sol", start: 36, duration: 6 },
+        { id: "todo4-prob", start: 42, duration: 6 },
+        { id: "todo4-sol", start: 48, duration: 6 },
+        { id: "todo5-prob", start: 54, duration: 6 },
+        { id: "todo5-sol", start: 60, duration: 6 },
+        { id: "todo6-prob", start: 66, duration: 6 },
+        { id: "todo6-sol", start: 72, duration: 6 },
+        { id: "todo7-prob", start: 78, duration: 6 },
+        { id: "todo7-sol", start: 84, duration: 6 },
+        { id: "todo8-prob", start: 90, duration: 6 },
+        { id: "todo8-sol", start: 96, duration: 6 },
+        { id: "todo9-prob", start: 102, duration: 6 },
+        { id: "todo9-sol", start: 108, duration: 6 },
+        { id: "outro", start: 114, duration: 6 }
+      ];
+      function postTimeline() {
+        parent.postMessage({
+          source: "hf-preview",
+          type: "timeline",
+          durationInFrames: totalSeconds * FPS,
+          scenes: scenes
+        }, "*");
+      }
+      if (document.readyState === "complete") {
+        setTimeout(postTimeline, 300);
+      } else {
+        window.addEventListener("load", function () { setTimeout(postTimeline, 300); });
+      }
+    })();
+  </script>
+</body>
+</html>
